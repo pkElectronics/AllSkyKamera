@@ -86,7 +86,9 @@
 
         <div class="placeholder-box {% if version_info.update_available %}status-active{% endif %}">
             <h3>{{ tr('status') }}</h3>
-            {% if version_info.github_reachable %}
+            {% if not version_info.update_check_enabled %}
+                <p>{{ tr('dashboard_update_check_off') }}</p>
+            {% elif version_info.github_reachable %}
                 {% if version_info.update_available %}
                     <p class="ok">{{ tr('update_available') }}</p>
                 {% else %}

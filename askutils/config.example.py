@@ -20,6 +20,11 @@ KONTAKT_EMAIL = "e.g. meine E-Mail"
 LATITUDE = 52.239988 # ACHTUNG sehr genau, am besten nicht auf den eigenen Standort direkt setzen
 LONGITUDE = 13.432869 # ACHTUNG sehr genau, am besten nicht auf den eigenen Standort direkt setzen
 
+# GitHub version check in the setup UI. Set True to fetch the remote
+# version on every page. This image is updated by a slot install, so
+# leave it False until that check is replaced.
+SETUPUI_UPDATE_CHECK = False
+
 ###########################################################
 # Sensoren
 ###########################################################

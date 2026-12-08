@@ -76,15 +76,32 @@ def is_github_newer(local_version: str, github_version: str) -> bool:
         return github_v != local_v
 
 
+def setupui_update_check_enabled() -> bool:
+    path = os.path.join(PROJECT_ROOT, "askutils", "config.py")
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                stripped = line.strip()
+                if stripped.startswith("#") or not stripped.startswith("SETUPUI_UPDATE_CHECK"):
+                    continue
+                value = stripped.split("=", 1)[1].split("#", 1)[0].strip()
+                return value in ("True", "1")
+    except Exception:
+        pass
+    return False
+
+
 def get_version_status() -> Dict[str, Any]:
     local_version = read_text_file(LOCAL_VERSION_PATH)
-    github_version = fetch_github_version()
+    check_enabled = setupui_update_check_enabled()
+    github_version = fetch_github_version() if check_enabled else ""
 
     return {
         "local_version": local_version or "–",
         "github_version": github_version or "–",
         "github_reachable": bool(github_version),
         "update_available": is_github_newer(local_version, github_version),
+        "update_check_enabled": check_enabled,
         "local_version_path": LOCAL_VERSION_PATH,
         "github_version_url": GITHUB_VERSION_URL,
     }
@@ -101,6 +118,10 @@ def run_update() -> Dict[str, Any]:
         "steps": [],
         "error": "",
     }
+
+    if not setupui_update_check_enabled():
+        result["error"] = "SETUPUI_UPDATE_CHECK is False"
+        return result
 
     try:
         cmd = ["git", "-C", PROJECT_ROOT, "pull"]
